@@ -65,7 +65,7 @@ function renderizarTablaPaginada() {
 
     if (mensajeSinResultados) mensajeSinResultados.style.display = 'none';
 
-    // Calcular paginación
+    // Calcular paginación (en pausa por ahora)
     const totalPaginas = Math.ceil(totalRegistros / REGISTROS_POR_PAGINA);
     if (paginaActual > totalPaginas) paginaActual = totalPaginas;
     if (paginaActual < 1) paginaActual = 1;
@@ -73,8 +73,8 @@ function renderizarTablaPaginada() {
     const inicio = (paginaActual - 1) * REGISTROS_POR_PAGINA;
     const fin = Math.min(inicio + REGISTROS_POR_PAGINA, totalRegistros);
 
-    // Cortar solo 10 registros para la página actual
-    const vacasPagina = animalesFiltradosGlobal.slice(inicio, fin);
+    // Paginación deshabilitada temporalmente: mostrar todos los registros
+    const vacasPagina = animalesFiltradosGlobal;
 
     vacasPagina.forEach(animal => {
         const tr = document.createElement('tr');
@@ -394,30 +394,9 @@ if (inputBusqueda) {
     }
 
 
-// 1. Función de Paginación
+// 1. Función de Paginación (deshabilitada por ahora)
 function actualizarControlesPaginacion(inicio, fin, total, totalPaginas) {
-    const elInicio = document.getElementById("info-inicio");
-    const elFin = document.getElementById("info-fin");
-    const elTotal = document.getElementById("info-total");
-    const elTextoPag = document.getElementById("texto-pagina");
-
-    if (elInicio) elInicio.textContent = inicio;
-    if (elFin) elFin.textContent = fin;
-    if (elTotal) elTotal.textContent = total;
-    if (elTextoPag) elTextoPag.textContent = `Página ${paginaActual} de ${totalPaginas || 1}`;
-
-    const btnPrev = document.getElementById("btn-prev-pag");
-    const btnNext = document.getElementById("btn-next-pag");
-
-    if (btnPrev && btnNext) {
-        btnPrev.disabled = paginaActual <= 1;
-        btnNext.disabled = paginaActual >= totalPaginas || totalPaginas === 0;
-
-        btnPrev.style.opacity = btnPrev.disabled ? "0.5" : "1";
-        btnNext.style.opacity = btnNext.disabled ? "0.5" : "1";
-        btnPrev.style.cursor = btnPrev.disabled ? "not-allowed" : "pointer";
-        btnNext.style.cursor = btnNext.disabled ? "not-allowed" : "pointer";
-    }
+    // No se actualizan controles visuales mientras la paginación esté desactivada
 }
 
 // 2. Listeners de los botones Anterior / Siguiente
@@ -428,6 +407,16 @@ if (btnPrevPag) {
     btnPrevPag.addEventListener("click", () => {
         if (paginaActual > 1) {
             paginaActual--;
+            renderizarTablaPaginada();
+        }
+    });
+}
+
+if (btnNextPag) {
+    btnNextPag.addEventListener("click", () => {
+        const totalPaginas = Math.ceil(animalesFiltradosGlobal.length / REGISTROS_POR_PAGINA);
+        if (paginaActual < totalPaginas) {
+            paginaActual++;
             renderizarTablaPaginada();
         }
     });
